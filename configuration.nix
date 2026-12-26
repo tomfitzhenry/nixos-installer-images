@@ -65,6 +65,13 @@ in
   boot.kernelParams =
     [ "earlycon" ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isx86 [ "acpi=spcr" ];
+  # Intel LPSS UART (for acpi=spcr serial console) and I2C Cr50/Ti50 TPM
+  # (avoids a 90s systemd-initrd timeout waiting for /dev/tpm0 on Chromebooks).
+  boot.initrd.availableKernelModules = lib.optionals pkgs.stdenv.hostPlatform.isx86 [
+    "intel_lpss_pci"
+    "8250_dw"
+    "tpm_tis_i2c_cr50"
+  ];
 
   environment.systemPackages = with pkgs; [
     coreboot-utils
